@@ -20,12 +20,14 @@ jobs:
         run: |
           set -e
           mkdir -p src
-          unzip -o -q 1-project.zip -d src || unzip -o -q project.zip -d src
+          Z=$(ls -1 *project*.zip | tail -1)
+          echo "using $Z"
+          unzip -o -q "$Z" -d src
           cd src
           curl -sSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q -o /tmp/g.zip -d "$HOME"
           export PATH="$HOME/gradle-8.7/bin:$PATH"
-          gradle assembleRelease --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../telechargeur.apk
           cd ..
           gh release create v1.0 telechargeur.apk -t "Telechargeur v1.0" -n "APK Android - arabe, francais, anglais" || gh release upload v1.0 telechargeur.apk --clobber
