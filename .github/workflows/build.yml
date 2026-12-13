@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK
+        run: |
+          set -e
+          mkdir -p src
+          unzip -o -q 1-project.zip -d src || unzip -o -q project.zip -d src
+          cd src
+          curl -sSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q -o /tmp/g.zip -d "$HOME"
+          export PATH="$HOME/gradle-8.7/bin:$PATH"
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../telechargeur.apk
+          cd ..
+          gh release create v1.0 telechargeur.apk -t "Telechargeur v1.0" -n "APK Android - arabe, francais, anglais" || gh release upload v1.0 telechargeur.apk --clobber
