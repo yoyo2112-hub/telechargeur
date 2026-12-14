@@ -30,4 +30,4 @@ jobs:
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../telechargeur.apk
           cd ..
-          gh release create v1.4 telechargeur.apk -t "Telechargeur v1.4" -n "Qualites HD 720p / 1080p, audio deja fusionne, pistes audio seules masquees. Verification du lien plus rapide (cache + compteur). Arabe, francais, anglais." || gh release upload v1.4 telechargeur.apk --clobber
+          gh release create v1.5 telechargeur.apk -t "Telechargeur v1.5" -n "Qualites HD 720p / 1080p, audio deja fusionne, pistes audio seules masquees. Verification du lien plus rapide (cache + compteur). Arabe, francais, anglais." || gh release upload v1.5 telechargeur.apk --clobber
