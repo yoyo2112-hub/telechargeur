@@ -20,14 +20,24 @@ jobs:
         run: |
           set -e
           mkdir -p src
-          Z=$(ls -1 *project*.zip | sort | tail -1)
+          Z=$(ls -1 *project*.zip | sort -V | tail -1)
           echo "using $Z"
           unzip -o -q "$Z" -d src
           cd src
+          V=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          echo "version $V"
           curl -sSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q -o /tmp/g.zip -d "$HOME"
           export PATH="$HOME/gradle-8.7/bin:$PATH"
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../telechargeur.apk
           cd ..
-          gh release create v1.5 telechargeur.apk -t "Telechargeur v1.5" -n "Qualites HD 720p / 1080p, audio deja fusionne, pistes audio seules masquees. Verification du lien plus rapide (cache + compteur). Arabe, francais, anglais." || gh release upload v1.5 telechargeur.apk --clobber
+          case "$V" in
+            1.6) NOTES="Ajout du telechargement TikTok : liens tiktok.com et liens courts vm.tiktok.com, video sans filigrane quand TikTok la fournit, son en mp3. YouTube inchange." ;;
+            *) NOTES="Telechargeur v$V" ;;
+          esac
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "release v$V existe deja : aucun fichier remplace"
+          else
+            gh release create "v$V" telechargeur.apk -t "Telechargeur v$V" -n "$NOTES"
+          fi
